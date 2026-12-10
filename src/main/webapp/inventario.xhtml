@@ -1,0 +1,161 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/app-template.xhtml">
+    <ui:define name="title">#{msg['inventory.title']}</ui:define>
+    <ui:define name="pageHeader">#{msg['inventory.title']}</ui:define>
+    <ui:define name="content">
+        <h:panelGroup rendered="#{not empty inventarioController.alertasBajoStock}" layout="block" styleClass="alert-banner">
+            &#9888; #{msg['inventory.lowStockAlert']} (#{inventarioController.alertasBajoStock.size()})
+        </h:panelGroup>
+
+        <div class="grid-2">
+            <!-- Formulario CRUD Insumo -->
+            <section class="card">
+                <h2>#{inventarioController.editandoId == null ? msg['inventory.formTitleNew'] : msg['inventory.formTitleEdit']}</h2>
+                <h:form id="insumoForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <h:outputLabel for="insCodigo" value="#{msg['common.code']}"/>
+                            <h:inputText id="insCodigo" value="#{inventarioController.codigo}" required="true"
+                                         requiredMessage="El código es obligatorio." maxlength="30"
+                                         pt:placeholder="INS-010" styleClass="form-control"/>
+                            <h:message for="insCodigo" styleClass="field-error"/>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="insNombre" value="#{msg['common.name']}"/>
+                            <h:inputText id="insNombre" value="#{inventarioController.nombre}" required="true"
+                                         requiredMessage="El nombre es obligatorio." maxlength="120" styleClass="form-control"/>
+                            <h:message for="insNombre" styleClass="field-error"/>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="insUnidad" value="#{msg['inventory.unit']}"/>
+                            <h:selectOneMenu id="insUnidad" value="#{inventarioController.unidadMedida}" styleClass="form-control">
+                                <f:selectItems value="#{inventarioController.unidadesMedida}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="insStock" value="#{msg['inventory.currentStock']}"/>
+                            <h:inputText id="insStock" value="#{inventarioController.stockActual}" required="true"
+                                         pt:type="number" pt:step="0.01" pt:min="0" styleClass="form-control">
+                                <f:validateDoubleRange minimum="0"/>
+                            </h:inputText>
+                            <h:message for="insStock" styleClass="field-error"/>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="insMin" value="#{msg['inventory.minStock']}"/>
+                            <h:inputText id="insMin" value="#{inventarioController.stockMinimo}" required="true"
+                                         pt:type="number" pt:step="0.01" pt:min="0" styleClass="form-control">
+                                <f:validateDoubleRange minimum="0"/>
+                            </h:inputText>
+                            <h:message for="insMin" styleClass="field-error"/>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="insCosto" value="#{msg['inventory.unitCost']}"/>
+                            <h:inputText id="insCosto" value="#{inventarioController.costoUnitario}" required="true"
+                                         pt:type="number" pt:step="0.01" pt:min="0.01" styleClass="form-control">
+                                <f:validateDoubleRange minimum="0.01"/>
+                            </h:inputText>
+                            <h:message for="insCosto" styleClass="field-error"/>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="insProv" value="#{msg['inventory.supplier']}"/>
+                            <h:inputText id="insProv" value="#{inventarioController.proveedor}" required="true"
+                                         requiredMessage="El proveedor es obligatorio." maxlength="120" styleClass="form-control"/>
+                            <h:message for="insProv" styleClass="field-error"/>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <h:commandButton value="#{inventarioController.editandoId == null ? msg['common.save'] : msg['common.update']}"
+                                         action="#{inventarioController.guardar}" styleClass="btn btn-primary"/>
+                        <h:commandButton value="#{msg['common.cancel']}" action="#{inventarioController.limpiarFormulario}"
+                                         immediate="true" styleClass="btn btn-secondary"/>
+                    </div>
+                </h:form>
+            </section>
+
+            <!-- Movimientos Rápidos -->
+            <section class="card">
+                <h2>#{msg['inventory.movementTitle']}</h2>
+                <h:form id="movimientoForm">
+                    <div class="form-group">
+                        <h:outputLabel for="movInsumo" value="#{msg['inventory.selectInsumo']}"/>
+                        <h:selectOneMenu id="movInsumo" value="#{inventarioController.insumoMovimientoId}" styleClass="form-control">
+                            <f:selectItem itemLabel="-- #{msg['inventory.selectInsumo']} --" itemValue="#{null}"/>
+                            <f:selectItems value="#{inventarioController.insumos}" var="ins"
+                                           itemValue="#{ins.id}"
+                                           itemLabel="#{ins.nombre} (#{ins.stockActual} #{ins.unidadMedida})"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="form-group">
+                        <h:outputLabel for="movCantidad" value="#{msg['inventory.amount']}"/>
+                        <h:inputText id="movCantidad" value="#{inventarioController.cantidadMovimiento}" required="true"
+                                     pt:type="number" pt:step="0.01" pt:min="0.01" styleClass="form-control">
+                            <f:validateDoubleRange minimum="0.01"/>
+                        </h:inputText>
+                        <h:message for="movCantidad" styleClass="field-error"/>
+                    </div>
+                    <div class="form-actions">
+                        <h:commandButton value="#{msg['inventory.restock']}" action="#{inventarioController.registrarEntrada}" styleClass="btn btn-success"/>
+                        <h:commandButton value="#{msg['inventory.consume']}" action="#{inventarioController.registrarConsumo}" styleClass="btn btn-warning"/>
+                    </div>
+                </h:form>
+            </section>
+        </div>
+
+        <!-- Tabla de Insumos -->
+        <section class="card">
+            <h:form id="tablaInsumosForm">
+                <div class="table-wrap">
+                    <h:dataTable value="#{inventarioController.insumos}" var="ins" styleClass="data-table"
+                                 rendered="#{not empty inventarioController.insumos}">
+                        <h:column>
+                            <f:facet name="header">#{msg['common.code']}</f:facet>
+                            <strong>#{ins.codigo}</strong>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.name']}</f:facet>
+                            #{ins.nombre}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['inventory.currentStock']}</f:facet>
+                            <strong>#{ins.stockActual}</strong> #{ins.unidadMedida}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['inventory.minStock']}</f:facet>
+                            #{ins.stockMinimo} #{ins.unidadMedida}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['inventory.unitCost']}</f:facet>
+                            $#{ins.costoUnitario}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['inventory.supplier']}</f:facet>
+                            #{ins.proveedor}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.status']}</f:facet>
+                            <span class="badge #{ins.bajoStock ? 'badge-danger' : 'badge-ok'}">
+                                #{ins.bajoStock ? msg['inventory.lowStockBadge'] : msg['inventory.okStockBadge']}
+                            </span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.actions']}</f:facet>
+                            <div class="actions-cell">
+                                <h:commandButton value="#{msg['common.edit']}" action="#{inventarioController.editar(ins)}" styleClass="btn btn-sm btn-secondary"/>
+                                <h:commandButton value="#{msg['common.delete']}" action="#{inventarioController.eliminar(ins.id)}"
+                                                 onclick="return confirm('#{msg['common.confirmDelete']}');" styleClass="btn btn-sm btn-danger"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                    <h:panelGroup rendered="#{empty inventarioController.insumos}" layout="block" styleClass="empty-state">
+                        #{msg['common.empty']}
+                    </h:panelGroup>
+                </div>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

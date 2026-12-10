@@ -1,0 +1,114 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/app-template.xhtml">
+    <ui:define name="title">#{msg['employees.title']}</ui:define>
+    <ui:define name="pageHeader">#{msg['employees.title']}</ui:define>
+    <ui:define name="content">
+        <section class="card">
+            <h2>#{empleadoController.editandoId == null ? msg['employees.formTitleNew'] : msg['employees.formTitleEdit']}</h2>
+            <h:form id="empleadoForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <h:outputLabel for="empUser" value="#{msg['employees.username']}"/>
+                        <h:inputText id="empUser" value="#{empleadoController.username}" required="true"
+                                     disabled="#{empleadoController.editandoId != null}" maxlength="60" styleClass="form-control"/>
+                        <h:message for="empUser" styleClass="field-error"/>
+                    </div>
+                    <h:panelGroup rendered="#{empleadoController.editandoId == null}" layout="block" styleClass="form-group">
+                        <h:outputLabel for="empPass" value="#{msg['employees.password']}"/>
+                        <h:inputSecret id="empPass" value="#{empleadoController.password}" required="true" styleClass="form-control">
+                            <f:validateLength minimum="6" maximum="100"/>
+                        </h:inputSecret>
+                        <h:message for="empPass" styleClass="field-error"/>
+                    </h:panelGroup>
+                    <div class="form-group">
+                        <h:outputLabel for="empNombre" value="#{msg['common.name']}"/>
+                        <h:inputText id="empNombre" value="#{empleadoController.nombre}" required="true" maxlength="120" styleClass="form-control"/>
+                        <h:message for="empNombre" styleClass="field-error"/>
+                    </div>
+                    <div class="form-group">
+                        <h:outputLabel for="empCorreo" value="#{msg['customers.email']}"/>
+                        <h:inputText id="empCorreo" value="#{empleadoController.correo}" required="true" pt:type="email" maxlength="120" styleClass="form-control">
+                            <f:validateRegex pattern="^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"/>
+                        </h:inputText>
+                        <h:message for="empCorreo" styleClass="field-error"/>
+                    </div>
+                    <div class="form-group">
+                        <h:outputLabel for="empTel" value="#{msg['customers.phone']}"/>
+                        <h:inputText id="empTel" value="#{empleadoController.telefono}" required="true" maxlength="20" styleClass="form-control">
+                            <f:validateRegex pattern="^[0-9+\-\s()]{8,20}$"/>
+                        </h:inputText>
+                        <h:message for="empTel" styleClass="field-error"/>
+                    </div>
+                    <div class="form-group">
+                        <h:outputLabel for="empRol" value="#{msg['employees.role']}"/>
+                        <h:selectOneMenu id="empRol" value="#{empleadoController.rol}" styleClass="form-control">
+                            <f:selectItems value="#{empleadoController.roles}"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="form-group">
+                        <h:outputLabel for="empTurno" value="#{msg['employees.shift']}"/>
+                        <h:selectOneMenu id="empTurno" value="#{empleadoController.turno}" styleClass="form-control">
+                            <f:selectItem itemValue="MATUTINO" itemLabel="MATUTINO"/>
+                            <f:selectItem itemValue="VESPERTINO" itemLabel="VESPERTINO"/>
+                            <f:selectItem itemValue="MIXTO" itemLabel="MIXTO"/>
+                        </h:selectOneMenu>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <h:commandButton value="#{empleadoController.editandoId == null ? msg['common.save'] : msg['common.update']}"
+                                     action="#{empleadoController.guardar}" styleClass="btn btn-primary"/>
+                    <h:commandButton value="#{msg['common.cancel']}" action="#{empleadoController.limpiarFormulario}"
+                                     immediate="true" styleClass="btn btn-secondary"/>
+                </div>
+            </h:form>
+        </section>
+
+        <section class="card">
+            <h:form id="tablaEmpleadosForm">
+                <div class="table-wrap">
+                    <h:dataTable value="#{empleadoController.empleados}" var="emp" styleClass="data-table"
+                                 rendered="#{not empty empleadoController.empleados}">
+                        <h:column>
+                            <f:facet name="header">#{msg['employees.username']}</f:facet>
+                            <strong>#{emp.username}</strong>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.name']}</f:facet>
+                            #{emp.nombre}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['customers.email']}</f:facet>
+                            #{emp.correo}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['employees.role']}</f:facet>
+                            <span class="badge badge-warn">#{emp.rol}</span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['employees.shift']}</f:facet>
+                            #{emp.turno}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.status']}</f:facet>
+                            <span class="badge #{emp.activo ? 'badge-ok' : 'badge-danger'}">
+                                #{emp.activo ? msg['common.active'] : msg['common.inactive']}
+                            </span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.actions']}</f:facet>
+                            <div class="actions-cell">
+                                <h:commandButton value="#{msg['common.edit']}" action="#{empleadoController.editar(emp)}" styleClass="btn btn-sm btn-secondary"/>
+                                <h:commandButton value="#{msg['common.delete']}" action="#{empleadoController.eliminar(emp.id)}"
+                                                 onclick="return confirm('#{msg['common.confirmDelete']}');" styleClass="btn btn-sm btn-danger"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

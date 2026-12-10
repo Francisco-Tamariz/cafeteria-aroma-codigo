@@ -1,0 +1,59 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: cafeteria-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-CafeteriaRoot2026!}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cafeteria_db}
+      MYSQL_USER: ${MYSQL_USER:-cafeteria_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-CafeteriaPass2026!}
+    ports:
+      - "127.0.0.1:${MYSQL_LOCAL_PORT:-3308}:3306"
+    volumes:
+      - cafeteria_mysql_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    networks:
+      - cafeteria-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  payara:
+    build:
+      context: .
+      dockerfile: docker/payara/Dockerfile
+    image: cafeteria-payara:6-jdk17
+    container_name: cafeteria-payara
+    restart: unless-stopped
+    environment:
+      PAYARA_ADMIN_USER: ${PAYARA_ADMIN_USER:-admin}
+      PAYARA_ADMIN_PASSWORD: ${PAYARA_ADMIN_PASSWORD:-PayaraAdmin2026!}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PAYARA_HTTP_PORT:-8085}:8080"
+      - "127.0.0.1:${PAYARA_ADMIN_PORT:-4849}:4848"
+      - "127.0.0.1:${PAYARA_HTTPS_PORT:-8182}:8181"
+      - "127.0.0.1:${PAYARA_DEBUG_PORT:-9010}:9009"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    networks:
+      - cafeteria-network
+
+networks:
+  cafeteria-network:
+    name: cafeteria-network
+    driver: bridge
+
+volumes:
+  cafeteria_mysql_data:
+    name: cafeteria-mysql-data

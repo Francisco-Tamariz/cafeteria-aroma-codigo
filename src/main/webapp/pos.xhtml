@@ -1,0 +1,186 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/app-template.xhtml">
+    <ui:define name="title">#{msg['pos.title']}</ui:define>
+    <ui:define name="pageHeader">#{msg['pos.title']}</ui:define>
+    <ui:define name="content">
+        <div class="grid-2">
+            <!-- Agregar productos al carrito -->
+            <section class="card">
+                <h2>#{msg['pos.newOrder']}</h2>
+                <h:form id="posAddForm">
+                    <div class="form-group">
+                        <h:outputLabel for="posProducto" value="#{msg['pos.selectProduct']}"/>
+                        <h:selectOneMenu id="posProducto" value="#{posController.productoSeleccionadoId}" styleClass="form-control">
+                            <f:selectItem itemLabel="-- #{msg['pos.selectProduct']} --" itemValue="#{null}"/>
+                            <f:selectItems value="#{posController.productosDisponibles}" var="p"
+                                           itemValue="#{p.id}"
+                                           itemLabel="#{p.nombre} ($#{p.precio} | Stock: #{p.stock})"/>
+                        </h:selectOneMenu>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <h:outputLabel for="posCantidad" value="#{msg['pos.quantity']}"/>
+                            <h:inputText id="posCantidad" value="#{posController.cantidadSeleccionada}"
+                                         pt:type="number" pt:min="1" required="true" styleClass="form-control">
+                                <f:validateLongRange minimum="1" maximum="500"/>
+                            </h:inputText>
+                            <h:message for="posCantidad" styleClass="field-error"/>
+                        </div>
+                        <div class="form-group">
+                            <h:outputLabel for="posNotas" value="#{msg['pos.notes']}"/>
+                            <h:inputText id="posNotas" value="#{posController.notasItem}" maxlength="250" styleClass="form-control"/>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <h:commandButton value="#{msg['pos.addToCart']}" action="#{posController.agregarAlCarrito}" styleClass="btn btn-primary"/>
+                    </div>
+                </h:form>
+            </section>
+
+            <!-- Carrito y totales -->
+            <section class="card">
+                <h2>#{msg['pos.cart']} (#{posController.carrito.size()})</h2>
+                <h:form id="posCartForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <h:outputLabel for="posCliente" value="#{msg['pos.customer']}"/>
+                            <h:selectOneMenu id="posCliente" value="#{posController.clienteSeleccionadoId}" styleClass="form-control">
+                                <f:selectItem itemLabel="#{msg['pos.walkIn']}" itemValue="#{null}"/>
+                                <f:selectItems value="#{posController.clientesActivos}" var="c"
+                                               itemValue="#{c.id}"
+                                               itemLabel="#{c.nombre} (#{c.tipoMembresia} - #{c.puntosFidelidad} pts)"/>
+                                <f:ajax listener="#{posController.recalcularVistaPrevia}" render="totalesPanel"/>
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="form-group">
+                            <h:outputLabel for="posPromo" value="#{msg['pos.promotion']}"/>
+                            <h:selectOneMenu id="posPromo" value="#{posController.codigoPromocion}" styleClass="form-control">
+                                <f:selectItems value="#{posController.promocionesDisponibles}" var="promo"
+                                               itemValue="#{promo}" itemLabel="#{promo}"/>
+                                <f:ajax listener="#{posController.recalcularVistaPrevia}" render="totalesPanel"/>
+                            </h:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top:10px;">
+                        <h:dataTable value="#{posController.carrito}" var="item" styleClass="data-table"
+                                     rendered="#{not empty posController.carrito}">
+                            <h:column>
+                                <f:facet name="header">#{msg['common.name']}</f:facet>
+                                #{item.producto.nombre}
+                                <div style="font-size:0.78rem;color:#6e5f57;">#{item.notas}</div>
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">#{msg['pos.quantity']}</f:facet>
+                                #{item.cantidad}
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">#{msg['pos.subtotal']}</f:facet>
+                                $#{item.subtotalLinea}
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">#{msg['common.actions']}</f:facet>
+                                <h:commandButton value="X" action="#{posController.quitarDelCarrito(item)}" styleClass="btn btn-sm btn-danger"/>
+                            </h:column>
+                        </h:dataTable>
+                        <h:panelGroup rendered="#{empty posController.carrito}" layout="block" styleClass="empty-state">
+                            #{msg['pos.emptyCart']}
+                        </h:panelGroup>
+                    </div>
+
+                    <h:panelGroup id="totalesPanel" layout="block" styleClass="totals-box">
+                        <div class="totals-row">
+                            <span>#{msg['pos.subtotal']}:</span>
+                            <strong>$#{posController.vistaPrevia.subtotal} MXN</strong>
+                        </div>
+                        <div class="totals-row">
+                            <span>#{msg['pos.discount']} (#{posController.vistaPrevia.tipoPromocion}):</span>
+                            <strong>-$#{posController.vistaPrevia.descuento} MXN</strong>
+                        </div>
+                        <div class="totals-row">
+                            <span>#{msg['pos.tax']}:</span>
+                            <strong>$#{posController.vistaPrevia.impuesto} MXN</strong>
+                        </div>
+                        <div class="totals-row grand-total">
+                            <span>#{msg['pos.total']}:</span>
+                            <span>$#{posController.vistaPrevia.total} MXN</span>
+                        </div>
+                    </h:panelGroup>
+
+                    <div class="form-actions">
+                        <h:commandButton value="#{msg['pos.confirmOrder']}" action="#{posController.confirmarPedido}"
+                                         styleClass="btn btn-success"/>
+                        <h:commandButton value="#{msg['pos.clearCart']}" action="#{posController.limpiarCarrito}"
+                                         immediate="true" styleClass="btn btn-secondary"/>
+                    </div>
+                </h:form>
+            </section>
+        </div>
+
+        <!-- Pedidos recientes -->
+        <section class="card">
+            <h2>#{msg['pos.recentOrders']}</h2>
+            <h:form id="ordersListForm">
+                <div class="table-wrap">
+                    <h:dataTable value="#{posController.pedidosRecientes}" var="ped" styleClass="data-table"
+                                 rendered="#{not empty posController.pedidosRecientes}">
+                        <h:column>
+                            <f:facet name="header">#{msg['pos.folio']}</f:facet>
+                            <strong>#{ped.folio}</strong>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['pos.customer']}</f:facet>
+                            #{ped.cliente != null ? ped.cliente.nombre : msg['pos.walkIn']}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['pos.employee']}</f:facet>
+                            #{ped.empleado.nombre}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['pos.promotion']}</f:facet>
+                            #{ped.tipoPromocion}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['pos.total']}</f:facet>
+                            <strong>$#{ped.total}</strong>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.status']}</f:facet>
+                            <span class="badge #{ped.estado eq 'COMPLETADO' ? 'badge-ok' : (ped.estado eq 'CANCELADO' ? 'badge-danger' : 'badge-warn')}">
+                                #{ped.estado}
+                            </span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.actions']}</f:facet>
+                            <div class="actions-cell">
+                                <h:commandButton value="#{msg['pos.markPreparing']}"
+                                                 action="#{posController.marcarEnPreparacion(ped.id)}"
+                                                 rendered="#{ped.estado eq 'PENDIENTE'}"
+                                                 styleClass="btn btn-sm btn-warning"/>
+                                <h:commandButton value="#{msg['pos.markCompleted']}"
+                                                 action="#{posController.marcarCompletado(ped.id)}"
+                                                 rendered="#{ped.estado eq 'PENDIENTE' or ped.estado eq 'EN_PREPARACION'}"
+                                                 styleClass="btn btn-sm btn-success"/>
+                                <h:commandButton value="#{msg['pos.cancelOrder']}"
+                                                 action="#{posController.cancelarPedido(ped.id)}"
+                                                 rendered="#{ped.estado eq 'PENDIENTE' or ped.estado eq 'EN_PREPARACION'}"
+                                                 onclick="return confirm('#{msg['pos.confirmCancel']}');"
+                                                 styleClass="btn btn-sm btn-danger"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                    <h:panelGroup rendered="#{empty posController.pedidosRecientes}" layout="block" styleClass="empty-state">
+                        #{msg['common.empty']}
+                    </h:panelGroup>
+                </div>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

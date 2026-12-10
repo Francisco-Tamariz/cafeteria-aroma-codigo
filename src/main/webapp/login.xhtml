@@ -1,0 +1,41 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/base-template.xhtml">
+    <ui:define name="title">#{msg['auth.login.title']}</ui:define>
+    <ui:define name="content">
+        <h2>#{msg['auth.login.title']}</h2>
+        <p style="color:#6e5f57; margin-bottom:16px; font-size:0.9rem;">#{msg['auth.login.subtitle']}</p>
+
+        <h:form>
+            <h:messages globalOnly="true" styleClass="global-messages" infoClass="msg-info" errorClass="msg-error"/>
+
+            <div class="form-group">
+                <h:outputLabel for="username" value="#{msg['auth.login.username']}"/>
+                <h:inputText id="username" value="#{loginController.username}" required="true"
+                             requiredMessage="El usuario es obligatorio." maxlength="60"
+                             pt:placeholder="admin" styleClass="form-control"/>
+                <h:message for="username" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+                <h:outputLabel for="password" value="#{msg['auth.login.password']}"/>
+                <h:inputSecret id="password" value="#{loginController.password}" required="true"
+                               requiredMessage="La contraseña es obligatoria." maxlength="100"
+                               pt:placeholder="••••••••" styleClass="form-control"/>
+                <h:message for="password" styleClass="field-error"/>
+            </div>
+
+            <h:commandButton value="#{msg['auth.login.submit']}" action="#{loginController.login}"
+                             styleClass="btn btn-primary btn-block"/>
+
+            <div class="demo-hint">#{msg['auth.login.demoHint']}</div>
+
+            <div class="auth-footer-link">
+                <h:link outcome="/register" value="#{msg['auth.login.noAccount']}"/>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

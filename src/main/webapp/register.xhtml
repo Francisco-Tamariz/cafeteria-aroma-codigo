@@ -1,0 +1,75 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/base-template.xhtml">
+    <ui:define name="title">#{msg['auth.register.title']}</ui:define>
+    <ui:define name="content">
+        <h2>#{msg['auth.register.title']}</h2>
+        <p style="color:#6e5f57; margin-bottom:16px; font-size:0.9rem;">#{msg['auth.register.subtitle']}</p>
+
+        <h:form>
+            <h:messages globalOnly="true" styleClass="global-messages" infoClass="msg-info" errorClass="msg-error"/>
+
+            <div class="form-group">
+                <h:outputLabel for="regUsername" value="#{msg['auth.login.username']}"/>
+                <h:inputText id="regUsername" value="#{registerController.username}" required="true"
+                             requiredMessage="El usuario es obligatorio." maxlength="60" styleClass="form-control"/>
+                <h:message for="regUsername" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+                <h:outputLabel for="regPassword" value="#{msg['auth.login.password']}"/>
+                <h:inputSecret id="regPassword" value="#{registerController.password}" required="true"
+                               requiredMessage="La contraseña es obligatoria." styleClass="form-control">
+                    <f:validateLength minimum="6" maximum="100"/>
+                </h:inputSecret>
+                <h:message for="regPassword" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+                <h:outputLabel for="regNombre" value="#{msg['auth.register.name']}"/>
+                <h:inputText id="regNombre" value="#{registerController.nombre}" required="true"
+                             requiredMessage="El nombre es obligatorio." maxlength="120" styleClass="form-control"/>
+                <h:message for="regNombre" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+                <h:outputLabel for="regCorreo" value="#{msg['auth.register.email']}"/>
+                <h:inputText id="regCorreo" value="#{registerController.correo}" required="true"
+                             requiredMessage="El correo es obligatorio." pt:type="email"
+                             maxlength="120" styleClass="form-control">
+                    <f:validateRegex pattern="^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"/>
+                </h:inputText>
+                <h:message for="regCorreo" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+                <h:outputLabel for="regTelefono" value="#{msg['auth.register.phone']}"/>
+                <h:inputText id="regTelefono" value="#{registerController.telefono}" required="true"
+                             requiredMessage="El teléfono es obligatorio." maxlength="20"
+                             pt:placeholder="5512345678" styleClass="form-control">
+                    <f:validateRegex pattern="^[0-9+\-\s()]{8,20}$"/>
+                </h:inputText>
+                <h:message for="regTelefono" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+                <h:outputLabel for="regTurno" value="#{msg['auth.register.shift']}"/>
+                <h:selectOneMenu id="regTurno" value="#{registerController.turno}" styleClass="form-control">
+                    <f:selectItem itemValue="MATUTINO" itemLabel="MATUTINO"/>
+                    <f:selectItem itemValue="VESPERTINO" itemLabel="VESPERTINO"/>
+                    <f:selectItem itemValue="MIXTO" itemLabel="MIXTO"/>
+                </h:selectOneMenu>
+            </div>
+
+            <h:commandButton value="#{msg['auth.register.submit']}" action="#{registerController.registrar}"
+                             styleClass="btn btn-primary btn-block"/>
+
+            <div class="auth-footer-link">
+                <h:link outcome="/login" value="#{msg['auth.register.hasAccount']}"/>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

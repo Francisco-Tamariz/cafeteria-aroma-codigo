@@ -1,0 +1,65 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+    <f:view locale="#{localeController.locale}">
+        <f:metadata>
+            <f:viewAction action="#{sessionController.requireLogin}" onPostback="false"/>
+            <ui:insert name="metadata"/>
+        </f:metadata>
+        <html lang="#{localeController.language}">
+            <h:head>
+                <meta charset="UTF-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <title>#{msg['app.title']} - <ui:insert name="title"/></title>
+                <h:outputStylesheet library="css" name="app.css"/>
+            </h:head>
+            <h:body styleClass="app-body">
+                <div class="layout">
+                    <aside class="sidebar">
+                        <div class="sidebar-brand">
+                            <span class="brand-icon">&#9749;</span>
+                            <div>
+                                <strong>#{msg['app.brand']}</strong>
+                                <small>#{msg['app.subtitle']}</small>
+                            </div>
+                        </div>
+                        <nav class="sidebar-nav">
+                            <h:link outcome="/pos" value="#{msg['nav.pos']}" styleClass="nav-link"/>
+                            <h:link outcome="/productos" value="#{msg['nav.products']}" styleClass="nav-link"/>
+                            <h:link outcome="/inventario" value="#{msg['nav.inventory']}" styleClass="nav-link"/>
+                            <h:link outcome="/clientes" value="#{msg['nav.customers']}" styleClass="nav-link"/>
+                            <h:link outcome="/empleados" value="#{msg['nav.employees']}" styleClass="nav-link"/>
+                            <h:link outcome="/reportes" value="#{msg['nav.reports']}" styleClass="nav-link"/>
+                        </nav>
+                        <div class="sidebar-footer">
+                            <h:panelGroup layout="block" styleClass="user-pill" rendered="#{sessionController.loggedIn}">
+                                <strong>#{sessionController.currentUser.nombre}</strong>
+                                <span class="badge badge-role">#{sessionController.currentUser.rol}</span>
+                            </h:panelGroup>
+                            <h:form>
+                                <h:commandButton value="#{msg['nav.logout']}" action="#{sessionController.logout}" styleClass="btn btn-danger btn-block"/>
+                            </h:form>
+                        </div>
+                    </aside>
+
+                    <div class="main-wrapper">
+                        <header class="topbar">
+                            <div class="topbar-title">
+                                <h1><ui:insert name="pageHeader"/></h1>
+                            </div>
+                            <div class="topbar-right">
+                                <ui:include src="/WEB-INF/templates/lang-select.xhtml"/>
+                            </div>
+                        </header>
+
+                        <main class="main-content">
+                            <h:messages globalOnly="false" styleClass="global-messages" infoClass="msg-info" warnClass="msg-warn" errorClass="msg-error"/>
+                            <ui:insert name="content"/>
+                        </main>
+                    </div>
+                </div>
+            </h:body>
+        </html>
+    </f:view>
+</ui:composition>

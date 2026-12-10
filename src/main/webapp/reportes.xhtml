@@ -1,0 +1,90 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                template="/WEB-INF/templates/app-template.xhtml">
+    <ui:define name="title">#{msg['reports.title']}</ui:define>
+    <ui:define name="pageHeader">#{msg['reports.title']} - #{reporteController.nombreCafeteria}</ui:define>
+    <ui:define name="content">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">#{msg['reports.totalRevenue']}</div>
+                <div class="kpi-value">$#{reporteController.resumen.ingresosTotales} #{reporteController.moneda}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">#{msg['reports.totalOrders']}</div>
+                <div class="kpi-value">#{reporteController.resumen.totalPedidos}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">#{msg['reports.avgTicket']}</div>
+                <div class="kpi-value">$#{reporteController.resumen.ticketPromedio}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">#{msg['reports.totalDiscounts']}</div>
+                <div class="kpi-value">$#{reporteController.resumen.totalDescuentos}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">#{msg['reports.activeProducts']}</div>
+                <div class="kpi-value">#{reporteController.totalProductosActivos}</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <section class="card">
+                <h2>#{msg['reports.topProducts']}</h2>
+                <div class="table-wrap">
+                    <h:dataTable value="#{reporteController.resumen.productosMasVendidos}" var="top" styleClass="data-table"
+                                 rendered="#{not empty reporteController.resumen.productosMasVendidos}">
+                        <h:column>
+                            <f:facet name="header">#{msg['common.code']}</f:facet>
+                            <strong>#{top.codigo}</strong>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.name']}</f:facet>
+                            #{top.nombre}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['reports.unitsSold']}</f:facet>
+                            #{top.unidadesVendidas}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['reports.revenue']}</f:facet>
+                            <strong>$#{top.ingresosGenerados}</strong>
+                        </h:column>
+                    </h:dataTable>
+                    <h:panelGroup rendered="#{empty reporteController.resumen.productosMasVendidos}" layout="block" styleClass="empty-state">
+                        #{msg['common.empty']}
+                    </h:panelGroup>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>#{msg['reports.lowStockSection']}</h2>
+                <div class="table-wrap">
+                    <h:dataTable value="#{reporteController.insumosBajoStock}" var="low" styleClass="data-table"
+                                 rendered="#{not empty reporteController.insumosBajoStock}">
+                        <h:column>
+                            <f:facet name="header">#{msg['common.code']}</f:facet>
+                            <strong>#{low.codigo}</strong>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['common.name']}</f:facet>
+                            #{low.nombre}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['inventory.currentStock']}</f:facet>
+                            <span class="badge badge-danger">#{low.stockActual} #{low.unidadMedida}</span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">#{msg['inventory.minStock']}</f:facet>
+                            #{low.stockMinimo} #{low.unidadMedida}
+                        </h:column>
+                    </h:dataTable>
+                    <h:panelGroup rendered="#{empty reporteController.insumosBajoStock}" layout="block" styleClass="empty-state">
+                        #{msg['reports.noLowStock']}
+                    </h:panelGroup>
+                </div>
+            </section>
+        </div>
+    </ui:define>
+</ui:composition>

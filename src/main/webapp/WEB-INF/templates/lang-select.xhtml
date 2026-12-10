@@ -1,0 +1,13 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+    <h:form styleClass="lang-form">
+        <h:outputLabel for="languageSelect" value="#{msg['lang.label']}:" styleClass="lang-label"/>
+        <h:selectOneMenu id="languageSelect" value="#{localeController.language}" styleClass="lang-select">
+            <f:selectItem itemValue="es" itemLabel="#{msg['lang.es']}"/>
+            <f:selectItem itemValue="en" itemLabel="#{msg['lang.en']}"/>
+        </h:selectOneMenu>
+        <h:commandButton value="#{msg['lang.apply']}" action="#{localeController.changeLanguage}" styleClass="btn btn-sm btn-outline"/>
+    </h:form>
+</ui:composition>

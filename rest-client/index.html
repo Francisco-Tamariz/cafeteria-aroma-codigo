@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente REST - Cafetería Aroma &amp; Código</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-brand">
+            <span class="logo">&#9749;</span>
+            <div>
+                <h1 data-i18n="title">Cliente REST - Aroma &amp; Código</h1>
+                <p data-i18n="subtitle">Consumidor independiente HTML5 + JavaScript Fetch para la API JAX-RS</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <label for="apiBaseUrl" data-i18n="apiUrlLabel">URL Base API:</label>
+            <input type="url" id="apiBaseUrl" value="http://localhost:8085/cafeteria-app/api">
+            <select id="langSelect" aria-label="Idioma">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+            </select>
+            <button id="btnRefreshAll" class="btn btn-primary" data-i18n="btnConnect">Conectar / Recargar</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="statusBanner" class="status-banner info" data-i18n="readyMsg">
+            Listo para consumir la API REST. Haz clic en "Conectar / Recargar" para listar productos y pedidos.
+        </div>
+
+        <section class="grid-2">
+            <!-- Formulario Crear / Actualizar Producto -->
+            <div class="card">
+                <h2 id="formTitle" data-i18n="formCreateTitle">Registrar Nuevo Producto (POST / PUT)</h2>
+                <form id="productForm" novalidate>
+                    <input type="hidden" id="prodId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="prodCodigo" data-i18n="lblCode">Código *</label>
+                            <input type="text" id="prodCodigo" required placeholder="CAF-099" maxlength="30">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodNombre" data-i18n="lblName">Nombre *</label>
+                            <input type="text" id="prodNombre" required placeholder="Flat White" maxlength="120">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodCategoria" data-i18n="lblCategory">Categoría *</label>
+                            <select id="prodCategoria" required>
+                                <option value="BEBIDA_CALIENTE">BEBIDA_CALIENTE</option>
+                                <option value="BEBIDA_FRIA">BEBIDA_FRIA</option>
+                                <option value="POSTRE">POSTRE</option>
+                                <option value="PANADERIA">PANADERIA</option>
+                                <option value="SNACK">SNACK</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodPrecio" data-i18n="lblPrice">Precio (MXN) *</label>
+                            <input type="number" id="prodPrecio" required min="0.01" step="0.01" placeholder="68.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodStock" data-i18n="lblStock">Stock *</label>
+                            <input type="number" id="prodStock" required min="0" step="1" value="15">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodDescripcion" data-i18n="lblDesc">Descripción</label>
+                            <input type="text" id="prodDescripcion" maxlength="500" placeholder="Doble espresso con microespuma">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnSubmitProduct" data-i18n="btnSave">Guardar vía API</button>
+                        <button type="button" class="btn btn-secondary" id="btnResetForm" data-i18n="btnReset">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Detalle de Producto + Inspector JSON -->
+            <div class="card">
+                <h2 data-i18n="detailTitle">Detalle del Producto y Consola HTTP/JSON</h2>
+                <div id="productDetailBox" class="detail-box">
+                    <em data-i18n="detailHint">Selecciona "Ver detalle" en cualquier producto para ejecutar GET /api/productos/{id}.</em>
+                </div>
+                <h3 style="margin-top:16px;" data-i18n="lastResponse">Última respuesta REST</h3>
+                <pre id="jsonInspector" class="json-console">{ "status": "esperando petición..." }</pre>
+            </div>
+        </section>
+
+        <!-- Listado de Productos -->
+        <section class="card">
+            <div class="card-header-row">
+                <h2 data-i18n="catalogTitle">Catálogo de Productos (GET /api/productos)</h2>
+                <div class="filter-bar">
+                    <select id="filterCategory">
+                        <option value="" data-i18n="allCategories">Todas las categorías</option>
+                        <option value="BEBIDA_CALIENTE">BEBIDA_CALIENTE</option>
+                        <option value="BEBIDA_FRIA">BEBIDA_FRIA</option>
+                        <option value="POSTRE">POSTRE</option>
+                        <option value="PANADERIA">PANADERIA</option>
+                        <option value="SNACK">SNACK</option>
+                    </select>
+                    <button id="btnFilter" class="btn btn-secondary" data-i18n="btnFilter">Filtrar</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th data-i18n="lblCode">Código</th>
+                            <th data-i18n="lblName">Nombre</th>
+                            <th data-i18n="lblCategory">Categoría</th>
+                            <th data-i18n="lblPrice">Precio</th>
+                            <th data-i18n="lblStock">Stock</th>
+                            <th data-i18n="lblStatus">Estado</th>
+                            <th data-i18n="lblActions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <tr><td colspan="8" class="empty">Sin datos cargados todavía.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pedido Rápido vía REST -->
+        <section class="card">
+            <h2 data-i18n="quickOrderTitle">Crear Pedido Rápido (POST /api/pedidos)</h2>
+            <form id="quickOrderForm" class="order-inline">
+                <div class="form-group">
+                    <label for="orderEmpleadoId" data-i18n="lblEmpId">ID Empleado</label>
+                    <input type="number" id="orderEmpleadoId" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="orderProductoId" data-i18n="lblProdId">ID Producto</label>
+                    <input type="number" id="orderProductoId" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="orderCantidad" data-i18n="lblQty">Cantidad</label>
+                    <input type="number" id="orderCantidad" value="2" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="orderPromo" data-i18n="lblPromo">Promoción</label>
+                    <select id="orderPromo">
+                        <option value="NINGUNA">NINGUNA</option>
+                        <option value="HORA_FELIZ">HORA_FELIZ (15% bebidas)</option>
+                        <option value="FRECUENTE">FRECUENTE (10%)</option>
+                        <option value="VIP">VIP (20%)</option>
+                        <option value="COMBO">COMBO (12% en 3+)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success" data-i18n="btnCreateOrder">Enviar Pedido POST</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
